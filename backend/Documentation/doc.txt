@@ -1,0 +1,182 @@
+                                                  INSTAGRAM-API
+***** Introduction ******
+
+This project is a RESTful backend API for a social media application (Instagram) that supports user interaction features such as register/login, posts, likes, comments, followers, and private chats.
+It is built with scalability, security, and clean architecture using Node.js, Express, Sequelize, and MySQL.
+This project is mainly for learning purposes and demonstrates how to create a RESTful API with a relational database.
+
+
+***** Core Features *****
+
+User registration and authentication
+Create, like, and delete posts
+Comment system with ownership validation
+Follow and unfollow users
+One-to-one private chat
+Edit and delete chat messages
+Secure authorization rules
+Clean separation of concerns (routes, controllers, validations)
+
+***** Technologies Used *****
+
+
+- Node.js - JavaScript runtime for server-side programming
+- Express - Web framework for Node.js
+- MySQL - Relational database for storing users, posts, comments, likes, etc.
+- bcrypt - Password hashing
+- Postman  - For testing API endpoints
+- MVC architecture - Code organization
+- Sequelize - Database Abstraction
+- JWT token - Authentication
+
+
+***** Project Structure *****
+Instagram-API
+    node_modules
+    .env
+    app.js
+    database.js
+    src/
+        controllers
+        models
+            user
+            post
+            like
+            follower
+            comment
+            chats
+        routes
+        validations
+        middleware
+            auth.middleware
+        utils
+            APIResponse
+
+
+***** Database Schemas *****
+
+User Table
+    id	            INT             PRIMARY KEY, AUTO_INCREMENT
+    username    	VARCHAR(255)	UNIQUE, NOT NULL
+    email	        VARCHAR(255)	UNIQUE, NOT NULL
+    password	    VARCHAR(255)	NOT NULL
+    mobile_number	VARCHAR(255)	NULL
+    profile_picture	VARCHAR(255)	NULL
+    bio	            TEXT	        NULL
+    is_private	    BOOLEAN	DEFAULT FALSE
+    dob	            DATE	        NULL
+    createdAt	    DATETIME	    NOT NULL
+    updatedAt	    DATETIME	    NOT NULL
+
+POST Table
+    id	INT	PRIMARY KEY, AUTO_INCREMENT
+    caption	TEXT	NULL
+    media_url	VARCHAR(255)	NOT NULL
+    media_type	ENUM('image', 'video')	NOT NULL
+    userId	INT	FOREIGN KEY → Users(id)
+    createdAt	DATETIME	NOT NULL
+    updatedAt	DATETIME	NOT NULL
+
+LIKE Table
+    id	INT	PRIMARY KEY, AUTO_INCREMENT
+    userId	INT	FOREIGN KEY - Users(id)
+    postId	INT	FOREIGN KEY - Posts(id)
+    createdAt	DATETIME	NOT NULL
+    updatedAt	DATETIME	NOT NULL
+
+COMMENT Table
+    id	INT	PRIMARY KEY, AUTO_INCREMENT
+    comment	TEXT	NOT NULL
+    userId	INT	FOREIGN KEY → Users(id)
+    postId	INT	FOREIGN KEY → Posts(id)
+    createdAt	DATETIME	NOT NULL
+    updatedAt	DATETIME	NOT NULL
+
+FOLLOWER Table
+    id	INT	PRIMARY KEY, AUTO_INCREMENT
+    followerId	INT	FOREIGN KEY → Users(id)
+    followingId	INT	FOREIGN KEY → Users(id)
+    createdAt	DATETIME	NOT NULL
+    updatedAt	DATETIME	NOT NULL
+
+CHAT Table
+    id	INT	PRIMARY KEY, AUTO_INCREMENT
+    senderId	INT	FOREIGN KEY → Users(id)
+    receiverId	INT	FOREIGN KEY → Users(id)
+    message	TEXT	NOT NULL
+    createdAt	DATETIME	NOT NULL
+    updatedAt	DATETIME	NOT NULL
+
+
+***** Authentication Flow *****
+
+    User registers
+    Password hashed with bcrypt
+    User logs in
+    JWT token generated
+    Token sent in Authorization header
+    Auth middleware validates token
+    Access granted to protected routes
+
+
+***** Authorization Rules *****
+
+Posts      Delete Post	    Only owner
+Comment    Edit/Delete      Comment	Only owner
+Like       Like Post	    One per user
+Followers  Follow User	    Cannot follow self
+Chat       Edit/Delete      Message	Only sender
+
+
+***** API WORKFlow *****
+
+1 Client Request
+    The client (Postman) sends an HTTP request to the API.
+
+    Example:
+    Method: POST
+    Endpoint: /api/posts
+    Body: { "caption": "Hello World", "media_url": "https://image.jpg", "media_type": "image" }
+    Headers: Authorization: Bearer <JWT_TOKEN>
+
+2 Authentication Middleware
+    The auth.middleware.js intercepts the request.
+    Steps:
+    Extract token from Authorization header.
+    Verify token using JWT.
+    Attach decoded user info to req.user.
+    If invalid or missing → Respond 401 Unauthorized.
+
+3 Route Handling
+    The request is routed to the specific controller via the route file.
+    Example: /api/posts → post.routes.js → postController.createPost
+
+4 Validation
+    Controller or separate validation files (like comment.validation.js, like.validation.js) validate:
+    Required fields are present (caption, postId, etc.)
+    Values are correct (e.g., media_type is 'image' or 'video')
+    Ownership or existence checks (Post exists, Comment exists, User exists)
+    If validation fails → Respond 400 Bad Request or custom message.
+
+5 Database Operation
+    Controller interacts with Sequelize models:
+    Create: Model.create()
+    Read: Model.findAll() or Model.findByPk()
+    Update: instance.save()
+    Delete: instance.destroy()
+
+6 Response
+    On success:
+    {
+    "message": "Operation successful",
+    "data": { /* resource data */ }
+    }
+
+
+    On error:
+
+    {
+    "message": "Validation error / Unauthorized / Not found",
+    "error": "Optional detailed error"
+    }
+
