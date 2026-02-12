@@ -4,11 +4,11 @@ import "./home.css";
 function Home() {
   return (
     <div className="home-container">
-      
+
       {/* LEFT SIDE */}
       <div className="home-left">
         <img
-          src="src\assets\home design1.png"   
+          src="src\assets\home design1.png"
           alt="home visual"
           className="home-image"
         />
@@ -17,10 +17,14 @@ function Home() {
       {/* RIGHT SIDE */}
       <div className="home-right">
         <div className="home-content">
-          <h1 className="home-title">Welcome to <br></br>LinkUp</h1>
+          <div className="title-row">
+            <h1 className="home-title">Welcome to</h1>
+            <img className="logo" src="src/assets/logo1.png" alt="logo" />
+          </div>
+
 
           <p className="home-description">
-            Share your moments. Connect with friends. 
+            Share your moments. Connect with friends.
             Discover new stories around the world.
             Post photos, chat in real-time, and explore feeds
             just like Instagram — all in one place.
@@ -37,7 +41,6 @@ function Home() {
           </div>
         </div>
       </div>
-
     </div>
   );
 }
